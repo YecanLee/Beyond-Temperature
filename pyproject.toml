@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beyond-temperature"
+version = "1.0.0"
+description = "Official implementation of 'Beyond Temperature: Hyperfitting as a Late-Stage Geometric Expansion' (ICML 2026)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = [
+    "torch>=2.0.0",
+    "transformers>=4.36.0",
+    "datasets>=2.14.0",
+    "accelerate>=0.24.0",
+    "peft>=0.6.0",
+    "bitsandbytes>=0.41.0",
+    "scipy>=1.11.0",
+    "numpy>=1.24.0",
+    "matplotlib>=3.7.0",
+    "tqdm>=4.65.0",
+]
+
+[project.optional-dependencies]
+eval = ["mauve-text>=0.3.0", "sentence-transformers>=2.2.0"]
+
+[project.scripts]
+beyond-temperature = "beyond_temperature.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["beyond_temperature*"]
