@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Primary Meta Tags -->
+  <meta name="title" content="Beyond Temperature: Hyperfitting as a Late-Stage Geometric Expansion">
+  <meta name="description" content="Hyperfitting improves greedy LLM generation through dynamic, context-dependent rank reordering and a late-stage geometric expansion, not temperature scaling. Late-Stage LoRA adapts only the final 5 layers.">
+  <meta name="keywords" content="hyperfitting, large language models, text generation, greedy decoding, rank reordering, mechanistic interpretability, LoRA, parameter-efficient fine-tuning, repetition, ICML 2026">
+  <meta name="author" content="Meimingwei Li, Yuanhao Ding, Esteban Garces Arias, Christian Heumann">
+  <meta name="robots" content="index, follow">
+  <meta name="language" content="English">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LMU Munich — Department of Statistics">
+  <meta property="og:title" content="Beyond Temperature: Hyperfitting as a Late-Stage Geometric Expansion">
+  <meta property="og:description" content="Hyperfitting improves greedy LLM generation through dynamic rank reordering and a late-stage geometric expansion, not temperature scaling.">
+  <meta property="og:url" content="https://YecanLee.github.io/Beyond-Temperature/">
+  <!-- Optionally create a 1200x630 social_preview.png; for now we point at the teaser figure -->
+  <meta property="og:image" content="https://YecanLee.github.io/Beyond-Temperature/static/images/figure1.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hyperfitting reorders token rankings rather than sharpening the distribution">
+  <meta property="article:published_time" content="2026-01-01T00:00:00.000Z">
+  <meta property="article:author" content="Meimingwei Li">
+  <meta property="article:section" content="Research">
+  <meta property="article:tag" content="Hyperfitting">
+  <meta property="article:tag" content="Large Language Models">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Beyond Temperature: Hyperfitting as a Late-Stage Geometric Expansion">
+  <meta name="twitter:description" content="Hyperfitting improves greedy LLM generation through dynamic rank reordering and a late-stage geometric expansion, not temperature scaling.">
+  <meta name="twitter:image" content="https://YecanLee.github.io/Beyond-Temperature/static/images/figure1.jpg">
+  <meta name="twitter:image:alt" content="Hyperfitting reorders token rankings rather than sharpening the distribution">
+
+  <!-- Academic/Research Specific -->
+  <meta name="citation_title" content="Beyond Temperature: Hyperfitting as a Late-Stage Geometric Expansion">
+  <meta name="citation_author" content="Li, Meimingwei">
+  <meta name="citation_author" content="Ding, Yuanhao">
+  <meta name="citation_author" content="Garces Arias, Esteban">
+  <meta name="citation_author" content="Heumann, Christian">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_conference_title" content="International Conference on Machine Learning (ICML)">
+  <meta name="citation_pdf_url" content="https://YecanLee.github.io/Beyond-Temperature/static/pdfs/Beyond_Temperature_Hyperfitting_ICML2026.pdf">
+
+  <!-- Additional SEO -->
+  <meta name="theme-color" content="#2563eb">
+  <meta name="msapplication-TileColor" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <!-- Preconnect for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://ajax.googleapis.com">
+  <link rel="preconnect" href="https://documentcloud.adobe.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+  <title>Beyond Temperature: Hyperfitting as a Late-Stage Geometric Expansion | ICML 2026</title>
+
+  <!-- Favicon and App Icons -->
+  <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
+  <link rel="apple-touch-icon" href="static/images/favicon.ico">
+
+  <!-- Critical CSS - Load synchronously -->
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+
+  <!-- Non-critical CSS - Load asynchronously -->
+  <link rel="preload" href="static/css/bulma-carousel.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/bulma-slider.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/fontawesome.all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+
+  <!-- Fallback for browsers that don't support preload -->
+  <noscript>
+    <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+    <link rel="stylesheet" href="static/css/bulma-slider.min.css">
+    <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  </noscript>
+
+  <!-- Fonts - Optimized loading -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Defer non-critical JavaScript -->
+  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="https://documentcloud.adobe.com/view-sdk/main.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/bulma-carousel.min.js"></script>
+  <script defer src="static/js/bulma-slider.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+
+  <!-- Structured Data for Academic Papers -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Beyond Temperature: Hyperfitting as a Late-Stage Geometric Expansion",
+    "description": "Hyperfitting improves greedy LLM generation through dynamic, context-dependent rank reordering and a late-stage geometric expansion, not temperature scaling. Late-Stage LoRA adapts only the final 5 layers.",
+    "author": [
+      {
+        "@type": "Person",
+        "name": "Meimingwei Li",
+        "affiliation": { "@type": "Organization", "name": "Department of Statistics, LMU Munich" }
+      },
+      {
+        "@type": "Person",
+        "name": "Yuanhao Ding",
+        "affiliation": { "@type": "Organization", "name": "School of Computer and Information Engineering, Henan University" }
+      },
+      {
+        "@type": "Person",
+        "name": "Esteban Garces Arias",
+        "affiliation": { "@type": "Organization", "name": "Department of Statistics, LMU Munich; Munich Center for Machine Learning (MCML)" }
+      },
+      {
+        "@type": "Person",
+        "name": "Christian Heumann",
+        "affiliation": { "@type": "Organization", "name": "Department of Statistics, LMU Munich" }
+      }
+    ],
+    "datePublished": "2026",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Proceedings of Machine Learning Research (PMLR)"
+    },
+    "url": "https://YecanLee.github.io/Beyond-Temperature/",
+    "image": "https://YecanLee.github.io/Beyond-Temperature/static/images/figure1.jpg",
+    "keywords": ["hyperfitting", "large language models", "greedy decoding", "rank reordering", "mechanistic interpretability", "LoRA", "parameter-efficient fine-tuning"],
+    "abstract": "Recent work has identified a counterintuitive phenomenon termed Hyperfitting, where fine-tuning Large Language Models to near-zero training loss on small datasets surprisingly enhances open-ended generation quality and mitigates repetition in greedy decoding. We demonstrate that this phenomenon is fundamentally distinct from distribution sharpening: entropy-matched control experiments reveal that temperature scaling fails to replicate the diversity gains of hyperfitting. We falsify the hypothesis of static vocabulary reweighting, showing that hyperfitting relies on a dynamic, context-dependent rank reordering mechanism. Layer-wise analysis localizes this effect to a Terminal Expansion in the final transformer block, where a substantial geometric expansion of the feature space facilitates the promotion of deep-tail tokens. We introduce Late-Stage LoRA, a targeted fine-tuning strategy that updates only the final 5 layers.",
+    "isAccessibleForFree": true,
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+  }
+  </script>
+
+  <!-- Website/Organization Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "LMU Munich — Department of Statistics",
+    "url": "https://www.stat.lmu.de/",
+    "logo": "https://YecanLee.github.io/Beyond-Temperature/static/images/favicon.ico"
+  }
+  </script>
+</head>
+<body>
+
+
+  <!-- Scroll to Top Button -->
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <main id="main-content">
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+
+            <span class="publication-venue-badge">ICML 2026 &nbsp;&middot;&nbsp; PMLR 306</span>
+
+            <h1 class="title is-1 publication-title">Beyond Temperature:<br>Hyperfitting as a Late-Stage Geometric Expansion</h1>
+
+            <div class="is-size-5 publication-authors">
+              <!-- First author links to GitHub. To add personal pages for the others,
+                   wrap the name in <a href="..." target="_blank" rel="noopener">…</a>. -->
+              <span class="author-block">
+                <a href="https://github.com/YecanLee" target="_blank" rel="noopener">Meimingwei Li</a><sup>1,*</sup>,</span>
+              <span class="author-block">Yuanhao Ding<sup>2,*</sup>,</span>
+              <span class="author-block">Esteban Garces Arias<sup>1,3</sup>,</span>
+              <span class="author-block">Christian Heumann<sup>1</sup></span>
+            </div>
+
+            <div class="is-size-6 publication-authors" style="margin-top: 0.5rem;">
+              <span class="author-block"><sup>1</sup>Department of Statistics, LMU Munich</span>
+              <span class="author-block"><sup>2</sup>School of Computer and Information Engineering, Henan University</span>
+              <span class="author-block"><sup>3</sup>Munich Center for Machine Learning (MCML)</span>
+            </div>
+
+            <div class="is-size-6 publication-authors">
+              <span class="eql-cntrb"><small><sup>*</sup>Equal contribution &nbsp;&middot;&nbsp; Correspondence:
+                <a href="mailto:yhding@henu.edu.cn">yhding@henu.edu.cn</a></small></span>
+            </div>
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+
+                <!-- Paper PDF (camera-ready, hosted on OpenReview) -->
+                <span class="link-block">
+                  <a href="https://openreview.net/pdf?id=ttOGqk77go" target="_blank" rel="noopener"
+                     class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                    <span>Paper</span>
+                  </a>
+                </span>
+
+                <!-- OpenReview forum (official record, reviews and discussion) -->
+                <span class="link-block">
+                  <a href="https://openreview.net/forum?id=ttOGqk77go" target="_blank" rel="noopener"
+                     class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-comments"></i></span>
+                    <span>OpenReview</span>
+                  </a>
+                </span>
+
+                <!-- Code -->
+                <span class="link-block">
+                  <a href="https://github.com/YecanLee/Beyond-Temperature" target="_blank" rel="noopener"
+                     class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-github"></i></span>
+                    <span>Code</span>
+                  </a>
+                </span>
+
+                <!-- BibTeX (jumps to the citation section below) -->
+                <span class="link-block">
+                  <a href="#BibTeX"
+                     class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-quote-left"></i></span>
+                    <span>BibTeX</span>
+                  </a>
+                </span>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Teaser figure (Figure 1) -->
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <div class="figure-block is-narrow">
+          <img src="static/images/figure1.jpg" alt="Temperature scaling preserves token rankings, whereas hyperfitting reorders them, promoting a diverse token to Top-1.">
+          <p class="figure-caption">
+            <span class="figure-label">Figure 1. The rank-reordering mechanism behind late-stage efficiency.</span>
+            (A) Temperature scaling (T&nbsp;&lt;&nbsp;1) sharpens the probability distribution but <em>preserves</em> the
+            original ranking, so the repetitive token (Token&nbsp;A) remains the winner. (B) Hyperfitting instead
+            <em>reorders</em> ranks &mdash; suppressing repetitive candidates and promoting diverse, context-dependent
+            ones (Token&nbsp;B) to the Top-1 position. This bidirectional effect is what distinguishes hyperfitting
+            from simple temperature scaling.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End teaser figure -->
+
+
+  <!-- Paper abstract -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Recent work has identified a counterintuitive phenomenon termed <em>&ldquo;Hyperfitting&rdquo;</em>,
+              where fine-tuning Large Language Models (LLMs) to near-zero training loss on small datasets surprisingly
+              enhances open-ended generation quality and mitigates repetition in greedy decoding. While effective, the
+              underlying mechanism remains poorly understood, with the extremely low-entropy output distributions
+              suggesting a potential equivalence to simple temperature scaling. In this work, we demonstrate that this
+              phenomenon is fundamentally distinct from distribution sharpening; entropy-matched control experiments
+              reveal that temperature scaling fails to replicate the diversity gains of hyperfitting. Furthermore, we
+              falsify the hypothesis of static vocabulary reweighting, showing through ablation studies that hyperfitting
+              relies on a dynamic, context-dependent rank reordering mechanism. Layer-wise analysis localizes this effect
+              to a <em>&ldquo;Terminal Expansion&rdquo;</em> in the final transformer block, where a substantial geometric
+              expansion of the feature space (&Delta;Dim&nbsp;&asymp;&nbsp;+80.8) facilitates the promotion of deep-tail
+              tokens. Additionally, we introduce <strong>Late-Stage LoRA</strong>, a targeted fine-tuning strategy that
+              updates only the final 5 layers, yielding robust generation with minimal parameter updates.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End paper abstract -->
+
+
+  <!-- TL;DR + Key contributions -->
+  <section class="section">
+    <div class="container is-max-desktop">
+
+      <div class="tldr-box">
+        <div class="tldr-title">TL;DR</div>
+        <p>
+          Hyperfitting does not merely sharpen the output distribution &mdash; it learns to <strong>dynamically reorder
+          token ranks</strong>. We localize this behaviour to a <strong>Terminal Expansion</strong> in the final
+          transformer block and exploit it with <strong>Late-Stage LoRA</strong>, which adapts only the last 5 layers
+          and cuts trainable parameters by roughly 78&ndash;83%.
+        </p>
+      </div>
+
+      <div class="columns is-centered has-text-centered" style="margin-top: 2.5rem;">
+        <div class="column is-full">
+          <h2 class="title is-3">Key Contributions</h2>
+        </div>
+      </div>
+
+      <div class="findings-grid">
+        <div class="finding-card accent-red">
+          <div class="finding-icon">&#127777;&#65039;</div>
+          <h3>The Entropy&ndash;Quality Paradox</h3>
+          <p>
+            Even when matched to the same low-entropy regime (T<sup>*</sup>&nbsp;&asymp;&nbsp;0.59), the original model
+            stays trapped in repetitive loops (TTR <span class="metric-pill">0.40</span>), while the hyperfitted model
+            reaches TTR <span class="metric-pill">0.68</span>. Identical confidence, very different text &mdash; so it is
+            <em>not</em> temperature scaling.
+          </p>
+        </div>
+        <div class="finding-card accent-blue">
+          <div class="finding-icon">&#129529;</div>
+          <h3>Falsification of Static Bias</h3>
+          <p>
+            Injecting a learned static logit bias for &ldquo;promoted&rdquo; tokens only hurts &mdash; even tiny
+            perturbations worsen repetition, and large ones cause mode collapse. The reordering is therefore
+            <strong>dynamic and context-dependent</strong>, not a global vocabulary re-weighting.
+          </p>
+        </div>
+        <div class="finding-card accent-teal">
+          <div class="finding-icon">&#128208;</div>
+          <h3>Mechanistic Localization</h3>
+          <p>
+            Early layers preserve linguistic features; the final block executes a substantial geometric expansion
+            (&Delta;Dim&nbsp;&asymp;&nbsp;<span class="metric-pill">+80.8</span>, L2 22.0&rarr;81.6) that
+            &ldquo;unfolds&rdquo; the hidden state and surfaces deep-tail tokens.
+          </p>
+        </div>
+        <div class="finding-card accent-orange">
+          <div class="finding-icon">&#9889;</div>
+          <h3>Late-Stage LoRA</h3>
+          <p>
+            Guided by this localization, adapting only the <strong>final 5 layers</strong> reproduces the rank-reordering
+            dynamics, reducing trainable parameters by <span class="metric-pill">~78&ndash;83%</span> while matching (and
+            on deeper models, beating) full-network fine-tuning.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+  <!-- End TL;DR + Key contributions -->
+
+
+  <!-- Evidence I: not temperature scaling (Figure 3) -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-full">
+          <h2 class="title is-3">It&rsquo;s Not Temperature Scaling</h2>
+        </div>
+      </div>
+      <p class="section-intro has-text-centered">
+        Temperature scaling is <strong>rank-preserving</strong>: lowering T sharpens the distribution but never changes
+        which token wins. We tune T so the original model <em>exactly matches</em> the hyperfitted entropy and ask
+        whether diversity is recovered. It is not.
+      </p>
+      <div class="figure-block is-narrow">
+        <img src="static/images/figure3.png" alt="Bar chart of TTR: original greedy 0.400, entropy-matched 0.397, hyperfitted 0.684.">
+        <p class="figure-caption">
+          <span class="figure-label">Figure 3. Entropy matching fails to recover diversity.</span>
+          With temperature tuned so the original model matches the hyperfitted entropy (T<sup>*</sup>&nbsp;&asymp;&nbsp;0.59),
+          TTR barely moves (0.397 vs. 0.400 at T&nbsp;=&nbsp;1.0), whereas the hyperfitted model reaches 0.684 &mdash; a
+          71% relative gain in lexical diversity at identical predictive confidence.
+        </p>
+      </div>
+    </div>
+  </section>
+  <!-- End Evidence I -->
+
+
+  <!-- Evidence II: provenance of winners (Figure 4) -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-full">
+          <h2 class="title is-3">Where Do the Winning Tokens Come From?</h2>
+        </div>
+      </div>
+      <p class="section-intro has-text-centered">
+        We trace every token the hyperfitted model greedily selects back to its <em>original</em> rank. The reordering
+        has a tripartite structure: a large linguistic anchor, local exploration, and a critical slice of deep-tail
+        promotions that temperature scaling can <strong>never</strong> reach.
+      </p>
+      <div class="figure-block">
+        <img src="static/images/figure4.png" alt="Distribution of original ranks of tokens selected by the hyperfitted model: 60.9% Top-1, 26.2% ranks 2-10, 12.9% deep tail.">
+        <p class="figure-caption">
+          <span class="figure-label">Figure 4. The provenance of hyperfitted winners.</span>
+          Of the tokens greedily selected by the hyperfitted model, 60.9% were already Top-1 (the
+          <em>linguistic anchor</em>), 26.2% are promoted from ranks 2&ndash;10, and 12.9% originate from the
+          <em>deep tail</em> (rank&nbsp;&gt;&nbsp;10) &mdash; some from rank&nbsp;&gt;&nbsp;200. Because temperature
+          scaling preserves ranks, these deep-tail promotions are theoretically impossible under it.
+        </p>
+      </div>
+    </div>
+  </section>
+  <!-- End Evidence II -->
+
+
+  <!-- Likelihood-quality decoupling (Figure 2) -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-full">
+          <h2 class="title is-3">The Loss&ndash;Rank&ndash;Quality Triad</h2>
+        </div>
+      </div>
+      <p class="section-intro has-text-centered">
+        Hyperfitting drives the training loss toward zero, and validation perplexity <em>explodes</em> &mdash; the classic
+        signature of overfitting. Yet generation quality keeps improving. Likelihood and quality decouple, and the rank
+        statistics explain why.
+      </p>
+      <div class="figure-block is-wide">
+        <img src="static/images/figure2.jpg" alt="Three panels: training loss vs validation perplexity, TTR and top-1 error rate, and rank-shift dynamics over epochs.">
+        <p class="figure-caption">
+          <span class="figure-label">Figure 2. The Loss&ndash;Rank&ndash;Quality triad in hyperfitting.</span>
+          <strong>(left)</strong> Training loss falls while validation perplexity diverges.
+          <strong>(middle)</strong> Despite this, the Type-Token Ratio (TTR) rises and plateaus near 0.7.
+          <strong>(right)</strong> The selected Top-1 tokens increasingly originate from low original ranks (growing
+          yellow/red areas), visualizing the rank-reordering that yields diverse generation despite the perplexity
+          expansion.
+        </p>
+      </div>
+    </div>
+  </section>
+  <!-- End decoupling -->
+
+
+  <!-- Mechanistic localization (Figure 5) -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-full">
+          <h2 class="title is-3">Mechanistic Localization: The Terminal Expansion</h2>
+        </div>
+      </div>
+      <p class="section-intro has-text-centered">
+        Where does this transformation happen? A layer-wise representational analysis shows a sharply
+        <strong>bipartite topology</strong>: a stable, linguistic early region and an explosive geometric expansion in
+        the very last block.
+      </p>
+      <div class="figure-block is-narrow">
+        <img src="static/images/figure5.png" alt="Layer-wise cosine similarity and L2 distance, plus effective-dimensionality change showing compression then a large terminal expansion.">
+        <p class="figure-caption">
+          <span class="figure-label">Figure 5. Late-stage geometric expansion (TinyLlama-1.1B).</span>
+          <strong>(A)</strong> Early layers preserve linguistic features (high cosine similarity); the structural shift
+          concentrates at the end as a <em>Terminal Explosion</em> in L2 distance (22.0&rarr;81.6).
+          <strong>(B)</strong> Effective-dimensionality change: intermediate layers <em>compress</em> (negative &Delta;)
+          before a large <em>expansion</em> (&Delta;Dim&nbsp;&asymp;&nbsp;+80.8) in the final block that provides the
+          representational capacity to separate long-tail tokens.
+        </p>
+      </div>
+    </div>
+  </section>
+  <!-- End mechanistic localization -->
+
+
+  <!-- Quantitative dissection table (Table 1) -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-full">
+          <h2 class="title is-3">Quantitative Dissection</h2>
+        </div>
+      </div>
+      <p class="section-intro has-text-centered">
+        At matched entropy (the difference is not statistically significant, p&nbsp;=&nbsp;0.73), the hyperfitted model
+        achieves far higher diversity and far lower repetition, and its global rank ordering departs strongly from the
+        original (Spearman&nbsp;&rho;&nbsp;&asymp;&nbsp;0.43). Temperature scaling, in contrast, keeps &rho;&nbsp;&asymp;&nbsp;1.0.
+      </p>
+      <div class="result-table-wrap">
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;">Metric</th>
+              <th>Original<br>(T&nbsp;=&nbsp;1.0)</th>
+              <th>Original<br>(T&nbsp;=&nbsp;0.59)</th>
+              <th>Hyperfitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Type-Token Ratio (TTR) &uarr;</th>
+              <td>0.400</td><td>0.397</td><td><strong>0.684</strong></td>
+            </tr>
+            <tr>
+              <th>Bigram Repetition &darr;</th>
+              <td>0.592</td><td>0.604</td><td><strong>0.140</strong></td>
+            </tr>
+            <tr>
+              <th>Trigram Repetition &darr;</th>
+              <td>0.536</td><td>0.548</td><td><strong>0.069</strong></td>
+            </tr>
+            <tr>
+              <th>Top-1 Agreement (vs. T=1.0) &darr;</th>
+              <td>1.000</td><td>0.997</td><td><strong>0.570</strong></td>
+            </tr>
+            <tr>
+              <th>Spearman Rank Corr. &rho; (vs. T=1.0) &darr;</th>
+              <td>1.000</td><td>0.998</td><td><strong>0.430</strong></td>
+            </tr>
+            <tr>
+              <th>Prediction Entropy (nats)</th>
+              <td>2.083</td><td>0.875</td><td>0.862</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="table-note">
+          Mean over n&nbsp;=&nbsp;30 sequences of 256 tokens. All diversity/ranking differences between the hyperfitted
+          model and the entropy-matched baseline are significant (p&nbsp;&lt;&nbsp;0.001); the entropy difference is not
+          (p&nbsp;=&nbsp;0.73). Source: Table&nbsp;1 of the paper.
+        </p>
+      </div>
+    </div>
+  </section>
+  <!-- End table -->
+
+
+  <!-- Late-Stage LoRA (Figure 6 + tables) -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-full">
+          <h2 class="title is-3">Mechanism-Inspired Intervention: Late-Stage LoRA</h2>
+        </div>
+      </div>
+      <p class="section-intro has-text-centered">
+        If the generative capability is localized to the terminal block, full-network fine-tuning should be unnecessary.
+        <strong>Late-Stage LoRA</strong> restricts adaptation to the final transformer blocks &mdash; and it works.
+      </p>
+
+      <div class="figure-block is-narrow">
+        <img src="static/images/figure6.png" alt="Training loss curves for Full LoRA vs Late-Stage LoRA on TinyLlama, converging to the same low loss.">
+        <p class="figure-caption">
+          <span class="figure-label">Figure 6. Optimization dynamics: Full vs. Late-Stage LoRA (TinyLlama-1.1B).</span>
+          Freezing the first 18 layers and adapting only the final 5, Late-Stage LoRA follows a closely matched
+          trajectory and converges to an indistinguishable terminal loss (L&nbsp;&asymp;&nbsp;0.066). The optimization
+          capacity for hyperfitting is concentrated in the terminal layers.
+        </p>
+      </div>
+
+      <div class="columns" style="margin-top: 1rem;">
+        <div class="column is-half">
+          <h3 class="subtitle is-5 has-text-centered" style="font-weight:700;">TinyLlama-1.1B &middot; adapt layers 18&ndash;22</h3>
+          <div class="result-table-wrap">
+            <table class="result-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Variant</th>
+                  <th>TTR&nbsp;&uarr;</th>
+                  <th>BiRep&nbsp;&darr;</th>
+                  <th>Top-1&nbsp;Agree&nbsp;&darr;</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th>Original</th><td>0.400</td><td>0.592</td><td>1.000</td></tr>
+                <tr><th>Hyperfitting (full)</th><td>0.684</td><td>0.140</td><td>0.570</td></tr>
+                <tr><th>Full LoRA</th><td>0.508</td><td>0.331</td><td>0.523</td></tr>
+                <tr class="highlight-row"><th>Late-Stage LoRA</th><td>0.469</td><td>0.345</td><td>0.517</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="column is-half">
+          <h3 class="subtitle is-5 has-text-centered" style="font-weight:700;">Qwen2.5-1.5B &middot; adapt layers 24&ndash;28</h3>
+          <div class="result-table-wrap">
+            <table class="result-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Variant</th>
+                  <th>TTR&nbsp;&uarr;</th>
+                  <th>BiRep&nbsp;&darr;</th>
+                  <th>Top-1&nbsp;Agree&nbsp;&darr;</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th>Original</th><td>0.315</td><td>0.662</td><td>1.000</td></tr>
+                <tr><th>Hyperfitting (full)</th><td>0.434</td><td>0.652</td><td>0.545</td></tr>
+                <tr><th>Full LoRA</th><td>0.575</td><td>0.248</td><td>0.469</td></tr>
+                <tr class="highlight-row"><th>Late-Stage LoRA</th><td>0.591</td><td>0.213</td><td>0.459</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-intro has-text-centered" style="margin-top: 1.5rem;">
+        Late-Stage LoRA reduces trainable parameters by <strong>~78.3%</strong> (TinyLlama) and <strong>~82.7%</strong>
+        (Qwen2.5-1.5B). On the deeper Qwen architecture it <em>outperforms</em> full LoRA, and an LLM-as-judge evaluation
+        gives it a <strong>57.3%</strong> win rate, driven by a <strong>+16.1&nbsp;pt</strong> coherence advantage. On a
+        single RTX&nbsp;4090 it reaches the useful checkpoint range about <strong>2&times;</strong> faster than full
+        supervised fine-tuning.
+      </p>
+    </div>
+  </section>
+  <!-- End Late-Stage LoRA -->
+
+
+  <!-- Generalization across architectures: per-model LoRA loss carousel -->
+  <section class="hero is-small is-light">
+    <div class="hero-body">
+      <div class="container">
+        <div class="columns is-centered has-text-centered">
+          <div class="column is-full">
+            <h2 class="title is-3">Late-Stage LoRA Generalizes Across Architectures</h2>
+          </div>
+        </div>
+        <p class="section-intro has-text-centered">
+          Across base and instruction-tuned models, Late-Stage LoRA tracks Full LoRA and converges to a comparable
+          low-loss regime. (Drag or use the arrows to browse.)
+        </p>
+        <div id="carousel-models-loss" class="carousel results-carousel">
+          <div class="item">
+            <img src="static/images/Qwen2_5_figure6.png" alt="Qwen2.5-1.5B Full vs Late-Stage LoRA training loss." loading="lazy"/>
+            <h2 class="subtitle has-text-centered">Qwen2.5-1.5B &mdash; Full vs. Late-Stage LoRA training loss.</h2>
+          </div>
+          <div class="item">
+            <img src="static/images/gemma_figure6.png" alt="Gemma-2-2B Full vs Late-Stage LoRA training loss." loading="lazy"/>
+            <h2 class="subtitle has-text-centered">Gemma-2-2B &mdash; Full vs. Late-Stage LoRA training loss.</h2>
+          </div>
+          <div class="item">
+            <img src="static/images/llama3_2_figure6.png" alt="LLaMA-3.2-3B Full vs Late-Stage LoRA training loss." loading="lazy"/>
+            <h2 class="subtitle has-text-centered">LLaMA-3.2-3B &mdash; Full vs. Late-Stage LoRA training loss.</h2>
+          </div>
+          <div class="item">
+            <img src="static/images/llama3_1_8_instruct_figure6.png" alt="LLaMA-3.1-8B-Instruct Full vs Late-Stage LoRA training loss." loading="lazy"/>
+            <h2 class="subtitle has-text-centered">LLaMA-3.1-8B-Instruct &mdash; Full vs. Late-Stage LoRA training loss.</h2>
+          </div>
+          <div class="item">
+            <img src="static/images/qwen2_5_7_instruct_figure6.png" alt="Qwen2.5-7B-Instruct Full vs Late-Stage LoRA training loss." loading="lazy"/>
+            <h2 class="subtitle has-text-centered">Qwen2.5-7B-Instruct &mdash; Full vs. Late-Stage LoRA training loss.</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End per-model LoRA loss carousel -->
+
+
+  <!-- Generalization across architectures: per-model localization carousel -->
+  <section class="hero is-small">
+    <div class="hero-body">
+      <div class="container">
+        <div class="columns is-centered has-text-centered">
+          <div class="column is-full">
+            <h2 class="title is-3">The Terminal Expansion Is Universal</h2>
+          </div>
+        </div>
+        <p class="section-intro has-text-centered">
+          The same late-stage effective-dimensional expansion appears across architectures: early layers stay stable,
+          and the final block expands to surface diverse tokens.
+        </p>
+        <div id="carousel-models-geom" class="carousel results-carousel">
+          <div class="item">
+            <img src="static/images/Qwen2_5_figure5.png" alt="Qwen2.5-1.5B layer-wise localization and terminal expansion." loading="lazy"/>
+            <h2 class="subtitle has-text-centered">Qwen2.5-1.5B &mdash; layer-wise localization &amp; terminal expansion.</h2>
+          </div>
+          <div class="item">
+            <img src="static/images/gemma_figure5.png" alt="Gemma-2-2B layer-wise localization and terminal expansion." loading="lazy"/>
+            <h2 class="subtitle has-text-centered">Gemma-2-2B &mdash; layer-wise localization &amp; terminal expansion.</h2>
+          </div>
+          <div class="item">
+            <img src="static/images/llama3_2_figure5.png" alt="LLaMA-3.2-3B layer-wise localization and terminal expansion." loading="lazy"/>
+            <h2 class="subtitle has-text-centered">LLaMA-3.2-3B &mdash; layer-wise localization &amp; terminal expansion.</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End per-model localization carousel -->
+
+
+  <!-- BibTeX citation -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title">BibTeX</h2>
+        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-code"><code>@inproceedings{li2026beyond,
+  title     = {Beyond Temperature: Hyperfitting as a Late-Stage Geometric Expansion},
+  author    = {Li, Meimingwei and Ding, Yuanhao and Garces Arias, Esteban and Heumann, Christian},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {306},
+  year      = {2026},
+  publisher = {PMLR},
+  url       = {https://openreview.net/forum?id=ttOGqk77go}
+}</code></pre>
+    </div>
+  </section>
+  <!-- End BibTeX citation -->
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content has-text-centered">
+            <p>
+              <strong>Beyond Temperature: Hyperfitting as a Late-Stage Geometric Expansion</strong><br>
+              Meimingwei Li, Yuanhao Ding, Esteban Garces Arias, Christian Heumann &middot; ICML 2026.<br>
+              Correspondence: <a href="mailto:yhding@henu.edu.cn">yhding@henu.edu.cn</a>
+            </p>
+            <p>
+              This page was built using the
+              <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>,
+              which was adopted from the <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a> project page.
+              You are free to borrow the source code of this website; we just ask that you link back to this page in the
+              footer. This website is licensed under a
+              <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons
+              Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
