@@ -1,3 +1,5 @@
+
+
 <h1 align="center">Beyond Temperature:<br/>Hyperfitting as a Late-Stage Geometric Expansion</h1>
 
 <p align="center"><i>It isn't temperature scaling &mdash; it's a context-dependent rank reordering driven by a "Terminal Expansion" in the final transformer block.</i></p>
@@ -86,8 +88,7 @@ scripts/               # convenience shell wrappers
 ```bash
 conda create -n beyond-temperature python=3.11 -y
 conda activate beyond-temperature
-pip install -r requirements.txt
-# or, as a package:  pip install -e ".[eval]"
+pip install -e ".[eval]"
 ```
 
 All commands below are run from this directory (the one containing
